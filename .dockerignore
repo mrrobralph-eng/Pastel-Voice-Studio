@@ -1,0 +1,17 @@
+.git/
+.gitignore
+.gcloudignore
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env*
+data/
+models/
+tests/
+.pytest_cache/
+*.log
+.DS_Store
+README.md
+render.yaml

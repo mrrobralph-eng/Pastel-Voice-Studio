@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env*
+# Keep personal cloned voices, consent recordings, and job artifacts out of Git
+data/
+# Keep large downloaded ONNX model weights out of Git
+models/*.onnx
+models/*.bin
+models/*.part
+*.log
+.DS_Store
+.pytest_cache/

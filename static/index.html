@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastel Voice Studio — Narrative Speech &amp; Voice Atelier</title>
+  <meta name="description" content="Write novel-length scripts with expressive SSML markup, cast diverse narrators and characters, stream audio chunk by chunk, clone voices with verified consent, and download MP3 or WAV files.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23E8E0F7'/%3E%3Crect x='6' y='12' width='3.5' height='8' rx='1.75' fill='%236746A8'/%3E%3Crect x='11.5' y='8' width='3.5' height='16' rx='1.75' fill='%23B5583A'/%3E%3Crect x='17' y='5' width='3.5' height='22' rx='1.75' fill='%23246E58'/%3E%3Crect x='22.5' y='10' width='3.5' height='12' rx='1.75' fill='%236746A8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/styles.css?v=3">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <rect x="3" y="10" width="3.5" height="8" rx="1.75" fill="#6746A8"/>
+            <rect x="8.8" y="6" width="3.5" height="16" rx="1.75" fill="#B5583A"/>
+            <rect x="14.6" y="3" width="3.5" height="22" rx="1.75" fill="#246E58"/>
+            <rect x="20.4" y="8" width="3.5" height="12" rx="1.75" fill="#6746A8"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">Pastel Voice Studio</h1>
+          <p class="brand-subtitle">Narrative Speech &amp; Voice Atelier</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="tablist" aria-label="Workspace views">
+        <button id="tab-studio" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="view-studio" type="button">
+          Narrative Studio
+        </button>
+        <button id="tab-cloning" class="nav-tab" role="tab" aria-selected="false" aria-controls="view-cloning" type="button">
+          Voice Cloning Lab
+        </button>
+      </nav>
+
+      <div class="header-meta">
+        <span id="engine-status" class="status-pill" aria-live="polite">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Toast Notification Container -->
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ===================== VIEW 1: NARRATIVE STUDIO ===================== -->
+    <section id="view-studio" class="workspace-view is-active" role="tabpanel" aria-labelledby="tab-studio">
+      <div class="studio-grid">
+        <!-- Left Column: Novel-length Manuscript & SSML -->
+        <div class="studio-main">
+          <div class="surface-card manuscript-card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">Manuscript &amp; SSML Script</h2>
+                <p class="section-hint">Supports novel-length prose, multi-character dialogue, and expressive SSML tags.</p>
+              </div>
+              <div class="header-actions">
+                <button id="btn-load-sample" class="btn btn-soft btn-sm" type="button">Load Sample Chapter</button>
+                <label class="btn btn-soft btn-sm file-btn" for="input-import-text">
+                  Import .txt / .ssml
+                  <input id="input-import-text" type="file" accept=".txt,.ssml,.xml,.md" hidden>
+                </label>
+                <button id="btn-clear-text" class="btn btn-ghost btn-sm" type="button">Clear</button>
+              </div>
+            </div>
+
+            <!-- SSML Quick Insert Toolbar -->
+            <div class="ssml-toolbar" aria-label="SSML quick insert controls">
+              <span class="toolbar-label">Insert SSML:</span>
+              <button class="chip-btn chip-lavender" type="button" data-ssml="pause" title="Insert a 500ms pause">Pause</button>
+              <button class="chip-btn chip-peach" type="button" data-ssml="emphasis" title="Wrap selection in strong emphasis">Emphasis</button>
+              <button class="chip-btn chip-mint" type="button" data-ssml="slow" title="Slow down selected passage">Slow</button>
+              <button class="chip-btn chip-sky" type="button" data-ssml="fast" title="Speed up selected passage">Fast</button>
+              <button class="chip-btn chip-rose" type="button" data-ssml="pitch" title="Raise or lower pitch">Pitch +2st</button>
+              <button class="chip-btn chip-butter" type="button" data-ssml="sayas" title="Speak numbers as digits">Say-As Digits</button>
+              <button id="btn-wrap-character" class="chip-btn chip-outline" type="button" title="Wrap selection in active character voice tag">Wrap Character</button>
+              <label class="toggle-inline" for="toggle-auto-dialogue" title="Automatically map lines like 'Elara: Hello!' to character voices">
+                <input id="toggle-auto-dialogue" type="checkbox" checked>
+                <span>Auto-Dialogue</span>
+              </label>
+            </div>
+
+            <!-- Novel-length Text Area -->
+            <div class="editor-wrap">
+              <label class="sr-only" for="manuscript-input">Manuscript text or SSML</label>
+              <textarea
+                id="manuscript-input"
+                class="manuscript-textarea"
+                spellcheck="true"
+                placeholder="Paste a chapter, full novel, or SSML script here...&#10;&#10;Tip: Try writing &lt;voice name=&quot;Elara&quot;&gt;Hello!&lt;/voice&gt; or enable Auto-Dialogue and write 'Elara: Hello!' to switch characters automatically."
+              ></textarea>
+            </div>
+
+            <!-- Live Metrics Bar -->
+            <div class="metrics-bar">
+              <div class="metric-group">
+                <span class="metric-item"><strong id="metric-chars">0</strong> chars</span>
+                <span class="metric-divider" aria-hidden="true">·</span>
+                <span class="metric-item"><strong id="metric-words">0</strong> words</span>
+                <span class="metric-divider" aria-hidden="true">·</span>
+                <span class="metric-item"><strong id="metric-chunks">0</strong> chunks</span>
+                <span class="metric-divider" aria-hidden="true">·</span>
+                <span class="metric-item">~<strong id="metric-duration">0:00</strong> est.</span>
+              </div>
+              <div class="metric-actions">
+                <span id="ssml-badge" class="validation-badge is-valid">SSML Ready</span>
+                <button id="btn-validate-ssml" class="btn btn-soft btn-sm" type="button">Inspect Chunks</button>
+              </div>
+            </div>
+
+            <div id="ssml-warnings" class="warning-banner" role="alert" hidden></div>
+          </div>
+
+          <!-- Collapsible SSML & Chunk Preview Panel -->
+          <details id="chunk-inspector-panel" class="surface-card inspector-card">
+            <summary class="inspector-summary">
+              <span>SSML Parse &amp; Chunk Plan</span>
+              <span id="inspector-meta" class="inspector-meta">Click “Inspect Chunks” to preview breaks &amp; speakers</span>
+            </summary>
+            <div id="inspector-body" class="inspector-body">
+              <p class="empty-note">Your parsed speaker tags, chunk boundaries, and estimated timings will appear here.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- Right Column: Voice/Character Cast, Streaming Controls, Player -->
+        <aside class="studio-sidebar">
+          <!-- Voice & Character Selector Card -->
+          <div class="surface-card selector-card">
+            <div class="segmented-control" role="tablist" aria-label="Voice or character mode">
+              <button id="mode-voices" class="seg-btn is-active" type="button" role="tab" aria-selected="true">Voices</button>
+              <button id="mode-characters" class="seg-btn" type="button" role="tab" aria-selected="false">Characters</button>
+            </div>
+
+            <!-- Voices Panel -->
+            <div id="panel-voices" class="selector-panel">
+              <div class="field-row">
+                <label class="field-label" for="voice-select">Default Narrator Voice</label>
+                <button id="btn-audition-voice" class="btn btn-soft btn-xs" type="button">Preview Voice</button>
+              </div>
+              <select id="voice-select" class="select-input"></select>
+
+              <div id="voice-active-card" class="active-voice-summary">
+                <span id="voice-swatch" class="swatch-dot" aria-hidden="true"></span>
+                <div class="active-voice-text">
+                  <strong id="voice-card-name">Clara</strong>
+                  <span id="voice-card-meta">US English · Female · Warm Alto</span>
+                </div>
+              </div>
+              <p id="voice-card-desc" class="micro-copy"></p>
+            </div>
+
+            <!-- Characters Panel -->
+            <div id="panel-characters" class="selector-panel" hidden>
+              <div class="field-row">
+                <span class="field-label">Active Cast</span>
+                <button id="btn-toggle-char-form" class="btn btn-soft btn-xs" type="button">+ New Character</button>
+              </div>
+              <div id="character-list" class="character-list"></div>
+
+              <form id="character-form" class="character-form" hidden>
+                <input id="char-name-input" class="text-input" type="text" placeholder="Character name (e.g. Morgan)" required maxlength="50">
+                <input id="char-role-input" class="text-input" type="text" placeholder="Role (e.g. Explorer)" maxlength="50">
+                <select id="char-voice-select" class="select-input" aria-label="Base voice for character"></select>
+                <div class="mini-sliders">
+                  <label class="slider-field">
+                    <span>Pitch <strong id="char-pitch-val">0st</strong></span>
+                    <input id="char-pitch-input" type="range" min="-4" max="4" step="0.5" value="0">
+                  </label>
+                  <label class="slider-field">
+                    <span>Pace <strong id="char-rate-val">1.0×</strong></span>
+                    <input id="char-rate-input" type="range" min="0.75" max="1.35" step="0.05" value="1.0">
+                  </label>
+                </div>
+                <div class="form-row-end">
+                  <button id="btn-cancel-char" class="btn btn-ghost btn-xs" type="button">Cancel</button>
+                  <button class="btn btn-primary btn-xs" type="submit">Save Character</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Synthesis Controls Card -->
+          <div class="surface-card controls-card">
+            <h2 class="compact-title">Narration Controls</h2>
+            <div class="slider-grid">
+              <label class="slider-field">
+                <span>Speaking Rate <strong id="rate-val">1.00×</strong></span>
+                <input id="rate-slider" type="range" min="0.7" max="1.45" step="0.05" value="1.0">
+              </label>
+              <label class="slider-field">
+                <span>Pitch Shift <strong id="pitch-val">0.0st</strong></span>
+                <input id="pitch-slider" type="range" min="-4" max="4" step="0.5" value="0">
+              </label>
+            </div>
+
+            <div class="field-row chunk-row">
+              <label class="field-label" for="chunk-size-select">Streaming Chunk Size</label>
+              <select id="chunk-size-select" class="select-input select-compact">
+                <option value="280">Short (~280 chars)</option>
+                <option value="450" selected>Balanced (~450 chars)</option>
+                <option value="800">Long (~800 chars)</option>
+              </select>
+            </div>
+
+            <div class="cta-row">
+              <button id="btn-generate" class="btn btn-primary btn-generate" type="button">
+                Generate &amp; Stream
+              </button>
+              <button id="btn-cancel-job" class="btn btn-soft btn-cancel" type="button" hidden>
+                Stop
+              </button>
+            </div>
+
+            <div id="stream-progress-wrap" class="progress-wrap" hidden>
+              <div class="progress-label-row">
+                <span id="stream-status-text">Preparing chunks…</span>
+                <span id="stream-pct-text">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="stream-progress-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pastel Audio Player Card -->
+          <div class="surface-card player-card">
+            <div class="player-top">
+              <div>
+                <h2 class="compact-title">Audio Player</h2>
+                <p id="player-now-playing" class="player-subtitle">Generate narration or preview a voice</p>
+              </div>
+              <span id="player-chunk-badge" class="chunk-counter">0 / 0</span>
+            </div>
+
+            <!-- Live Pastel Visualizer -->
+            <canvas id="visualizer-canvas" class="visualizer-canvas" width="320" height="58" aria-label="Audio waveform visualizer"></canvas>
+
+            <!-- Seek Bar -->
+            <div class="scrubber-wrap">
+              <input id="player-seek" class="seek-slider" type="range" min="0" max="100" step="0.1" value="0" aria-label="Playback position">
+              <div class="time-row">
+                <span id="time-current" class="time-mono">0:00</span>
+                <span id="time-total" class="time-mono">0:00</span>
+              </div>
+            </div>
+
+            <!-- Transport Controls -->
+            <div class="transport-row">
+              <button id="btn-prev-chunk" class="icon-btn" type="button" title="Previous chunk" aria-label="Previous chunk" disabled>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              </button>
+              <button id="btn-rewind" class="icon-btn" type="button" title="Rewind 10 seconds" aria-label="Rewind 10 seconds" disabled>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg>
+              </button>
+              <button id="btn-play-pause" class="play-btn" type="button" aria-label="Play or pause" disabled>
+                <svg id="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="icon-pause" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" hidden><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              </button>
+              <button id="btn-forward" class="icon-btn" type="button" title="Forward 10 seconds" aria-label="Forward 10 seconds" disabled>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 17l5-5-5-5"/><path d="M6 17l5-5-5-5"/></svg>
+              </button>
+              <button id="btn-next-chunk" class="icon-btn" type="button" title="Next chunk" aria-label="Next chunk" disabled>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+              </button>
+            </div>
+
+            <!-- Speed & Volume Row -->
+            <div class="player-extras">
+              <button id="btn-playback-speed" class="speed-pill" type="button" title="Cycle playback speed">1.0×</button>
+              <label class="volume-wrap" for="player-volume">
+                <span class="sr-only">Volume</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <input id="player-volume" type="range" min="0" max="1" step="0.05" value="0.9">
+              </label>
+            </div>
+
+            <!-- Download Buttons -->
+            <div class="download-row">
+              <button id="btn-download-mp3" class="btn btn-mint btn-sm" type="button" disabled>Download MP3</button>
+              <button id="btn-download-wav" class="btn btn-sky btn-sm" type="button" disabled>Download WAV</button>
+            </div>
+
+            <audio id="audio-element" preload="auto"></audio>
+
+            <!-- Streaming Chunk Queue -->
+            <div class="queue-section">
+              <div class="queue-header">
+                <span class="field-label">Streaming Chunks</span>
+                <span id="queue-summary" class="micro-copy">Idle</span>
+              </div>
+              <ol id="chunk-queue" class="chunk-queue">
+                <li class="queue-empty">Ready chunks stream in here for instant playback.</li>
+              </ol>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 2: VOICE CLONING LAB ===================== -->
+    <section id="view-cloning" class="workspace-view" role="tabpanel" aria-labelledby="tab-cloning" hidden>
+      <div class="cloning-intro surface-card">
+        <div>
+          <h2 class="section-title">Consent-Verified Voice Cloning Lab</h2>
+          <p class="section-hint">
+            Capture a speaker’s spoken consent alongside a clean reference recording to profile their pitch, register, timbre, and cadence into a reusable studio voice.
+          </p>
+        </div>
+        <div class="intro-badges">
+          <span class="mini-tag tag-mint">Consent Recorded &amp; Hashed</span>
+          <span class="mini-tag tag-lavender">Stored Locally Only</span>
+        </div>
+      </div>
+
+      <form id="clone-form" class="clone-grid">
+        <!-- Step 1: Consent Verification -->
+        <div class="surface-card clone-step-card">
+          <div class="step-heading">
+            <span class="step-num step-butter">1</span>
+            <div>
+              <h3 class="compact-title">Speaker Consent Recording</h3>
+              <p class="micro-copy">Required before any reference voice can be profiled.</p>
+            </div>
+          </div>
+
+          <label class="form-field">
+            <span class="field-label">Speaker Full Name</span>
+            <input id="clone-speaker-name" class="text-input" type="text" placeholder="e.g. Elena Harper" required maxlength="80">
+          </label>
+
+          <div class="consent-script-box">
+            <span class="script-label">Please read aloud for the consent recording:</span>
+            <p id="consent-phrase-display" class="consent-phrase"></p>
+          </div>
+          <input id="clone-consent-phrase" type="hidden">
+
+          <div class="capture-controls">
+            <button id="btn-record-consent" class="btn btn-peach btn-sm" type="button">Record Consent</button>
+            <label class="btn btn-soft btn-sm file-btn" for="input-consent-file">
+              Upload Audio
+              <input id="input-consent-file" type="file" accept="audio/*" hidden>
+            </label>
+            <span id="consent-timer" class="time-mono">0:00</span>
+          </div>
+
+          <div class="meter-track" aria-hidden="true">
+            <div id="consent-level-bar" class="meter-fill meter-peach"></div>
+          </div>
+          <p id="consent-file-status" class="micro-copy">No consent recording captured yet (min 1.5s).</p>
+          <audio id="consent-preview-audio" class="inline-audio" controls hidden></audio>
+
+          <label class="checkbox-field">
+            <input id="clone-consent-confirm" type="checkbox" required>
+            <span>I confirm that I am the speaker (or have explicit recorded permission) to create this custom voice model locally.</span>
+          </label>
+        </div>
+
+        <!-- Step 2: Reference Voice Capture -->
+        <div class="surface-card clone-step-card">
+          <div class="step-heading">
+            <span class="step-num step-lavender">2</span>
+            <div>
+              <h3 class="compact-title">Reference Voice Sample</h3>
+              <p class="micro-copy">Provide 5–30 seconds of clear speech in a quiet space.</p>
+            </div>
+          </div>
+
+          <div class="two-col-inputs">
+            <label class="form-field">
+              <span class="field-label">New Voice Name</span>
+              <input id="clone-voice-name" class="text-input" type="text" placeholder="e.g. Elena Warm" required maxlength="60">
+            </label>
+            <label class="form-field">
+              <span class="field-label">Accent / Style</span>
+              <input id="clone-accent" class="text-input" type="text" placeholder="e.g. British Calm" value="Custom Speaker" maxlength="60">
+            </label>
+          </div>
+
+          <label class="form-field">
+            <span class="field-label">Notes (Optional)</span>
+            <input id="clone-notes" class="text-input" type="text" placeholder="e.g. Ideal for evening chapters" maxlength="160">
+          </label>
+
+          <div class="sample-script-box">
+            <span class="script-label">Suggested reading passage:</span>
+            <p class="sample-passage">
+              “Beneath the pale lilac sky, three bright lanterns swayed above the harbor path. The evening air tasted softly of rain, pine needles, and freshly baked bread as travelers gathered beside the stone arch.”
+            </p>
+          </div>
+
+          <div class="capture-controls">
+            <button id="btn-record-ref" class="btn btn-primary btn-sm" type="button">Record Reference</button>
+            <label class="btn btn-soft btn-sm file-btn" for="input-ref-file">
+              Upload Audio
+              <input id="input-ref-file" type="file" accept="audio/*" hidden>
+            </label>
+            <span id="ref-timer" class="time-mono">0:00</span>
+          </div>
+
+          <div class="meter-track" aria-hidden="true">
+            <div id="ref-level-bar" class="meter-fill meter-lavender"></div>
+          </div>
+          <p id="ref-file-status" class="micro-copy">No reference sample captured yet (min 2.0s).</p>
+          <audio id="ref-preview-audio" class="inline-audio" controls hidden></audio>
+
+          <div class="clone-submit-row">
+            <button id="btn-submit-clone" class="btn btn-primary" type="submit">Create Cloned Voice</button>
+          </div>
+          <p id="clone-feedback" class="clone-feedback" role="status"></p>
+        </div>
+      </form>
+
+      <!-- Cloned Voices Gallery & Consent Ledger -->
+      <div class="surface-card gallery-card">
+        <div class="card-header">
+          <div>
+            <h3 class="compact-title">Your Cloned Voices</h3>
+            <p class="micro-copy">Acoustic profiles derived from consent-verified recordings.</p>
+          </div>
+        </div>
+        <div id="cloned-voices-grid" class="cloned-grid">
+          <p class="empty-note">No custom cloned voices yet. Record a consent clip and reference sample above to create your first one.</p>
+        </div>
+      </div>
+
+      <div class="surface-card gallery-card">
+        <h3 class="compact-title">Consent Verification Ledger</h3>
+        <div class="table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Speaker</th>
+                <th>Voice Name</th>
+                <th>Duration</th>
+                <th>SHA-256 Digest</th>
+                <th>Recorded (UTC)</th>
+              </tr>
+            </thead>
+            <tbody id="consent-ledger-body">
+              <tr><td colspan="5" class="empty-cell">No verified consent records stored yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/app.js?v=3"></script>
+</body>
+</html>
